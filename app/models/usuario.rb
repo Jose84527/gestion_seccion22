@@ -53,6 +53,51 @@ class Usuario < ApplicationRecord
     trabajador&.nombre_completo
   end
 
+  def iniciar_sesion!
+    nuevo_token = SecureRandom.hex(32)
+    momento_actual = Time.current
+
+    update_columns(
+      session_token: nuevo_token,
+      session_started_at: momento_actual,
+      last_activity_at: momento_actual
+    )
+
+    nuevo_token
+  end
+
+  def sesion_valida?(token_recibido)
+    return false if token_recibido.blank?
+    return false if session_token.blank?
+
+    ActiveSupport::SecurityUtils.secure_compare(
+      session_token.to_s,
+      token_recibido.to_s
+    )
+  rescue ArgumentError
+    false
+  end
+
+  def sesion_expirada_por_inactividad?(limite:)
+    return false if last_activity_at.blank?
+
+    last_activity_at < limite.ago
+  end
+
+  def registrar_actividad!
+    update_column(:last_activity_at, Time.current)
+  end
+
+  def cerrar_sesion_si_coincide!(token_recibido)
+    return unless sesion_valida?(token_recibido)
+
+    update_columns(
+      session_token: nil,
+      session_started_at: nil,
+      last_activity_at: nil
+    )
+  end
+
   def snapshot_para_historial
     {
       id: id,
@@ -64,7 +109,9 @@ class Usuario < ApplicationRecord
       trabajador_rfc: trabajador&.rfc,
       trabajador_clave_cobro: trabajador&.clave_cobro,
       cuenta_financiera_id: cuenta_financiera_id,
-      cuenta_financiera_nombre: cuenta_financiera&.nombre
+      cuenta_financiera_nombre: cuenta_financiera&.nombre,
+      session_started_at: session_started_at,
+      last_activity_at: last_activity_at
     }
   end
 

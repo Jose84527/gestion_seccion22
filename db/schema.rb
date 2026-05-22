@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_22_202051) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -217,14 +217,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_202051) do
     t.boolean "activo", default: true, null: false
     t.datetime "created_at", null: false
     t.bigint "cuenta_financiera_id"
+    t.datetime "last_activity_at"
     t.string "nombre_usuario", null: false
     t.string "password_digest"
     t.string "rol_sistema", default: "finanzas", null: false
+    t.datetime "session_started_at"
+    t.string "session_token"
     t.bigint "trabajador_id"
     t.datetime "ultimo_acceso_at"
     t.datetime "updated_at", null: false
     t.index ["cuenta_financiera_id"], name: "index_usuarios_on_cuenta_financiera_id"
     t.index ["nombre_usuario"], name: "index_usuarios_on_nombre_usuario", unique: true
+    t.index ["session_token"], name: "index_usuarios_on_session_token", unique: true
     t.index ["trabajador_id"], name: "index_usuarios_on_trabajador_id", unique: true
   end
 

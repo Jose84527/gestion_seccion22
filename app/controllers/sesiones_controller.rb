@@ -1,4 +1,6 @@
 class SesionesController < ApplicationController
+  skip_before_action :validar_sesion_actual, only: %i[destroy]
+
   def new
     if sesion_iniciada?
       return redirect_to(ruta_inicial_para(usuario_actual))
@@ -23,7 +25,12 @@ class SesionesController < ApplicationController
 
     if usuario&.activo? && usuario.authenticate(password)
       reset_session
+
+      token_sesion = usuario.iniciar_sesion!
+
       session[:usuario_id] = usuario.id
+      session[:session_token] = token_sesion
+
       usuario.update_column(:ultimo_acceso_at, Time.current)
 
       redirect_to ruta_inicial_para(usuario), notice: "Bienvenido #{usuario.nombre_usuario}"
@@ -34,7 +41,12 @@ class SesionesController < ApplicationController
   end
 
   def destroy
+    token_actual = session[:session_token]
+    usuario_actual&.cerrar_sesion_si_coincide!(token_actual)
+
     reset_session
+    Current.usuario = nil
+
     redirect_to login_path, notice: "Sesión cerrada correctamente"
   end
 

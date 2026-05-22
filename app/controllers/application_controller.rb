@@ -2,7 +2,10 @@ class ApplicationController < ActionController::Base
   include AutorizacionPorRol
   helper NavigationHelper
 
+  TIEMPO_MAXIMO_INACTIVIDAD = 30.minutes
+
   before_action :establecer_usuario_actual
+  before_action :validar_sesion_actual
 
   helper_method :usuario_actual,
                 :sesion_iniciada?,
@@ -19,6 +22,46 @@ class ApplicationController < ActionController::Base
     return unless session[:usuario_id].present?
 
     Current.usuario = Usuario.find_by(id: session[:usuario_id])
+  end
+
+  def validar_sesion_actual
+    return unless session[:usuario_id].present?
+
+    unless usuario_actual.present?
+      cerrar_sesion_local!("Tu sesión ya no es válida. Vuelve a iniciar sesión.")
+      return
+    end
+
+    unless usuario_actual.activo?
+      cerrar_sesion_local!("Tu usuario fue desactivado. Contacta al administrador.")
+      return
+    end
+
+    unless usuario_actual.sesion_valida?(session[:session_token])
+      cerrar_sesion_local!("Tu sesión fue cerrada porque se inició sesión en otro dispositivo.")
+      return
+    end
+
+    if usuario_actual.sesion_expirada_por_inactividad?(limite: TIEMPO_MAXIMO_INACTIVIDAD)
+      token_actual = session[:session_token]
+      usuario_actual.cerrar_sesion_si_coincide!(token_actual)
+
+      cerrar_sesion_local!("Tu sesión expiró por inactividad. Vuelve a iniciar sesión.")
+      return
+    end
+
+    usuario_actual.registrar_actividad!
+  end
+
+  def cerrar_sesion_local!(mensaje)
+    reset_session
+    Current.usuario = nil
+
+    if request.path == login_path
+      flash.now[:alert] = mensaje
+    else
+      redirect_to login_path, alert: mensaje
+    end
   end
 
   def usuario_actual
