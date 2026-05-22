@@ -431,33 +431,35 @@ class CooperacionesController < ApplicationController
     end
   end
 
-  def cooperacion_params
-    permitidos = params.require(:cooperacion).permit(
+def cooperacion_params
+  permitidos = params.require(:cooperacion).permit(
+    :nombre,
+    :fecha_inicio_vigencia,
+    :fecha_fin_vigencia,
+    :cuenta_financiera_id,
+    cooperacion_conceptos_attributes: [
+      :id,
       :nombre,
-      :fecha_inicio_vigencia,
-      :fecha_fin_vigencia,
-      :cuenta_financiera_id,
-      cooperacion_conceptos_attributes: [
-        :id,
-        :nombre,
-        :descripcion,
-        :tipo_cooperacion,
-        :monto_fijo,
-        :porcentaje,
-        :posicion,
-        :_destroy
-      ],
-      cooperacion_condonados_attributes: [
-        :id,
-        :trabajador_id,
-        :_destroy
-      ]
-    )
+      :descripcion,
+      :tipo_cooperacion,
+      :monto_fijo,
+      :monto_fijo_docente,
+      :monto_fijo_administrativo,
+      :porcentaje,
+      :posicion,
+      :_destroy
+    ],
+    cooperacion_condonados_attributes: [
+      :id,
+      :trabajador_id,
+      :_destroy
+    ]
+  )
 
-    permitidos.delete(:cuenta_financiera_id) unless admin_actual?
+  permitidos.delete(:cuenta_financiera_id) unless admin_actual?
 
-    permitidos
-  end
+  permitidos
+end
 
   def uploader_listas
     Supabase::StorageUploader.new(

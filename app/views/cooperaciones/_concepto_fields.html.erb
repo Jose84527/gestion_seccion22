@@ -22,6 +22,7 @@
                        class: "form-input #{'form-input--error' if f.object.errors[:nombre].any?}",
                        minlength: 3,
                        maxlength: 100 %>
+
       <% if f.object.errors[:nombre].any? %>
         <small class="field-error"><%= f.object.errors[:nombre].first %></small>
       <% end %>
@@ -32,6 +33,7 @@
       <%= f.text_field :descripcion,
                        class: "form-input #{'form-input--error' if f.object.errors[:descripcion].any?}",
                        maxlength: 255 %>
+
       <% if f.object.errors[:descripcion].any? %>
         <small class="field-error"><%= f.object.errors[:descripcion].first %></small>
       <% end %>
@@ -53,24 +55,42 @@
                      action: "change->cooperacion-concepto#toggle",
                      cooperacion_concepto_target: "tipo"
                    } %>
+
       <% if f.object.errors[:tipo_cooperacion].any? %>
         <small class="field-error"><%= f.object.errors[:tipo_cooperacion].first %></small>
       <% end %>
     </div>
 
-    <div class="form-field" data-cooperacion-concepto-target="montoWrapper">
-      <%= f.label :monto_fijo, "Monto fijo" %>
-      <%= f.number_field :monto_fijo,
-                         class: "form-input #{'form-input--error' if f.object.errors[:monto_fijo].any?}",
+    <div class="form-field"
+         data-cooperacion-concepto-target="montoDocenteWrapper">
+      <%= f.label :monto_fijo_docente, "Docentes" %>
+      <%= f.number_field :monto_fijo_docente,
+                         class: "form-input #{'form-input--error' if f.object.errors[:monto_fijo_docente].any?}",
                          step: "50",
                          min: "0",
-                         data: { cooperacion_concepto_target: "monto" } %>
-      <% if f.object.errors[:monto_fijo].any? %>
-        <small class="field-error"><%= f.object.errors[:monto_fijo].first %></small>
+                         data: { cooperacion_concepto_target: "montoDocente" } %>
+
+      <% if f.object.errors[:monto_fijo_docente].any? %>
+        <small class="field-error"><%= f.object.errors[:monto_fijo_docente].first %></small>
       <% end %>
     </div>
 
-    <div class="form-field" data-cooperacion-concepto-target="porcentajeWrapper">
+    <div class="form-field"
+         data-cooperacion-concepto-target="montoAdministrativoWrapper">
+      <%= f.label :monto_fijo_administrativo, "Administrativos" %>
+      <%= f.number_field :monto_fijo_administrativo,
+                         class: "form-input #{'form-input--error' if f.object.errors[:monto_fijo_administrativo].any?}",
+                         step: "50",
+                         min: "0",
+                         data: { cooperacion_concepto_target: "montoAdministrativo" } %>
+
+      <% if f.object.errors[:monto_fijo_administrativo].any? %>
+        <small class="field-error"><%= f.object.errors[:monto_fijo_administrativo].first %></small>
+      <% end %>
+    </div>
+
+    <div class="form-field"
+         data-cooperacion-concepto-target="porcentajeWrapper">
       <%= f.label :porcentaje, "Porcentaje" %>
       <%= f.number_field :porcentaje,
                          class: "form-input #{'form-input--error' if f.object.errors[:porcentaje].any?}",
@@ -78,6 +98,7 @@
                          min: "0",
                          max: "100",
                          data: { cooperacion_concepto_target: "porcentaje" } %>
+
       <% if f.object.errors[:porcentaje].any? %>
         <small class="field-error"><%= f.object.errors[:porcentaje].first %></small>
       <% else %>

@@ -31,6 +31,14 @@ class CooperacionConcepto < ApplicationRecord
             numericality: { greater_than: 0, message: "debe ser mayor a 0" },
             allow_nil: true
 
+  validates :monto_fijo_docente,
+            numericality: { greater_than: 0, message: "debe ser mayor a 0" },
+            allow_nil: true
+
+  validates :monto_fijo_administrativo,
+            numericality: { greater_than: 0, message: "debe ser mayor a 0" },
+            allow_nil: true
+
   validates :porcentaje,
             numericality: {
               greater_than: 0,
@@ -46,14 +54,25 @@ class CooperacionConcepto < ApplicationRecord
 
     case tipo_cooperacion
     when "fija"
-      monto_fijo.to_d
+      monto_fijo_para_trabajador(trabajador)
     when "porcentaje"
       base_07.to_d * porcentaje.to_d / 100
     when "mixta"
-      monto_fijo.to_d + (base_07.to_d * porcentaje.to_d / 100)
+      monto_fijo_para_trabajador(trabajador) + (base_07.to_d * porcentaje.to_d / 100)
     else
       0.to_d
     end
+  end
+
+  def monto_fijo_para_trabajador(trabajador)
+    case trabajador&.tipo_trabajador
+    when "docente"
+      monto_fijo_docente.presence || monto_fijo
+    when "administrativo"
+      monto_fijo_administrativo.presence || monto_fijo
+    else
+      monto_fijo_docente.presence || monto_fijo_administrativo.presence || monto_fijo
+    end.to_d
   end
 
   def snapshot_para_historial
@@ -63,6 +82,8 @@ class CooperacionConcepto < ApplicationRecord
       descripcion: descripcion,
       tipo_cooperacion: tipo_cooperacion,
       monto_fijo: monto_fijo&.to_s,
+      monto_fijo_docente: monto_fijo_docente&.to_s,
+      monto_fijo_administrativo: monto_fijo_administrativo&.to_s,
       porcentaje: porcentaje&.to_s,
       posicion: posicion
     }
@@ -73,17 +94,41 @@ class CooperacionConcepto < ApplicationRecord
   def normalizar_campos
     self.nombre = nombre.to_s.strip.gsub(/\s+/, " ")
     self.descripcion = descripcion.to_s.strip.presence
+
+    if %w[fija mixta].include?(tipo_cooperacion)
+      self.monto_fijo_docente = monto_fijo if monto_fijo_docente.blank? && monto_fijo.present?
+      self.monto_fijo_administrativo = monto_fijo if monto_fijo_administrativo.blank? && monto_fijo.present?
+    end
+
+    case tipo_cooperacion
+    when "fija"
+      self.porcentaje = nil
+    when "porcentaje"
+      self.monto_fijo = nil
+      self.monto_fijo_docente = nil
+      self.monto_fijo_administrativo = nil
+    end
   end
 
   def validar_monto_y_porcentaje_segun_tipo
     case tipo_cooperacion
     when "fija"
-      errors.add(:monto_fijo, "es obligatorio para una cooperación fija") if monto_fijo.blank?
+      validar_montos_fijos_por_tipo
     when "porcentaje"
       errors.add(:porcentaje, "es obligatorio para una cooperación por porcentaje") if porcentaje.blank?
     when "mixta"
-      errors.add(:monto_fijo, "es obligatorio para una cooperación mixta") if monto_fijo.blank?
+      validar_montos_fijos_por_tipo
       errors.add(:porcentaje, "es obligatorio para una cooperación mixta") if porcentaje.blank?
+    end
+  end
+
+  def validar_montos_fijos_por_tipo
+    if monto_fijo_docente.blank?
+      errors.add(:monto_fijo_docente, "es obligatorio para trabajadores docentes")
+    end
+
+    if monto_fijo_administrativo.blank?
+      errors.add(:monto_fijo_administrativo, "es obligatorio para trabajadores administrativos")
     end
   end
 end

@@ -1651,3 +1651,18 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+.concepto-card .concepto-parametros-linea {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(120px, 1fr) minmax(120px, 1fr) minmax(120px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.concepto-card .concepto-parametros-linea .form-field {
+  min-width: 0;
+}
+
+.concepto-card .concepto-parametros-linea .form-input {
+  width: 100%;
+}

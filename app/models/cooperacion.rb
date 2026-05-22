@@ -102,38 +102,42 @@ class Cooperacion < ApplicationRecord
     end
   end
 
-  def desglose_para_trabajador(trabajador)
-    condonado = trabajador_condonado?(trabajador)
+def desglose_para_trabajador(trabajador)
+  condonado = trabajador_condonado?(trabajador)
 
-    conceptos = conceptos_validos.map do |concepto|
-      importe = condonado ? 0.to_d : concepto.monto_para_trabajador(trabajador)
-
-      {
-        nombre: concepto.nombre,
-        tipo_cooperacion: concepto.tipo_cooperacion,
-        monto_fijo: concepto.monto_fijo,
-        porcentaje: concepto.porcentaje,
-        importe: importe
-      }
-    end
+  conceptos = conceptos_validos.map do |concepto|
+    monto_fijo_aplicado = concepto.monto_fijo_para_trabajador(trabajador)
+    importe = condonado ? 0.to_d : concepto.monto_para_trabajador(trabajador)
 
     {
-      trabajador: trabajador,
-      trabajador_id: trabajador.id,
-      nombre_trabajador: trabajador.nombre_completo,
-      tipo_trabajador: trabajador.tipo_trabajador,
-      rfc: trabajador.rfc,
-      curp: trabajador.curp,
-      clave_cobro: trabajador.clave_cobro,
-      categoria_nombre: trabajador.concepto07_nivel&.nombre,
-      concepto07_monto: trabajador.concepto07_monto || 0,
-      condonado: condonado,
-      concepto07: trabajador.concepto07_monto || 0,
-      conceptos: conceptos,
-      detalle_conceptos: conceptos,
-      total: condonado ? 0.to_d : conceptos.sum { |concepto| concepto[:importe].to_d }
+      nombre: concepto.nombre,
+      tipo_cooperacion: concepto.tipo_cooperacion,
+      monto_fijo: monto_fijo_aplicado,
+      monto_fijo_docente: concepto.monto_fijo_docente,
+      monto_fijo_administrativo: concepto.monto_fijo_administrativo,
+      monto_fijo_aplicado: monto_fijo_aplicado,
+      porcentaje: concepto.porcentaje,
+      importe: importe
     }
   end
+
+  {
+    trabajador: trabajador,
+    trabajador_id: trabajador.id,
+    nombre_trabajador: trabajador.nombre_completo,
+    tipo_trabajador: trabajador.tipo_trabajador,
+    rfc: trabajador.rfc,
+    curp: trabajador.curp,
+    clave_cobro: trabajador.clave_cobro,
+    categoria_nombre: trabajador.concepto07_nivel&.nombre,
+    concepto07_monto: trabajador.concepto07_monto || 0,
+    condonado: condonado,
+    concepto07: trabajador.concepto07_monto || 0,
+    conceptos: conceptos,
+    detalle_conceptos: conceptos,
+    total: condonado ? 0.to_d : conceptos.sum { |concepto| concepto[:importe].to_d }
+  }
+end
 
   def calcular_desglose_dinamico
     trabajadores_para_calculo.map do |trabajador|
@@ -253,19 +257,22 @@ class Cooperacion < ApplicationRecord
     }
   end
 
-  def normalizar_detalle_conceptos(detalle_conceptos)
-    Array(detalle_conceptos).map do |concepto|
-      datos = concepto.respond_to?(:with_indifferent_access) ? concepto.with_indifferent_access : {}
+def normalizar_detalle_conceptos(detalle_conceptos)
+  Array(detalle_conceptos).map do |concepto|
+    datos = concepto.respond_to?(:with_indifferent_access) ? concepto.with_indifferent_access : {}
 
-      {
-        nombre: datos[:nombre].to_s,
-        tipo_cooperacion: datos[:tipo_cooperacion].to_s,
-        monto_fijo: datos[:monto_fijo].to_d.to_s,
-        porcentaje: datos[:porcentaje].to_d.to_s,
-        importe: datos[:importe].to_d.to_s
-      }
-    end
+    {
+      nombre: datos[:nombre].to_s,
+      tipo_cooperacion: datos[:tipo_cooperacion].to_s,
+      monto_fijo: datos[:monto_fijo].to_d.to_s,
+      monto_fijo_docente: datos[:monto_fijo_docente].to_d.to_s,
+      monto_fijo_administrativo: datos[:monto_fijo_administrativo].to_d.to_s,
+      monto_fijo_aplicado: datos[:monto_fijo_aplicado].to_d.to_s,
+      porcentaje: datos[:porcentaje].to_d.to_s,
+      importe: datos[:importe].to_d.to_s
+    }
   end
+end
 
   def valor_de_fila(fila, clave)
     return fila[clave] if fila.respond_to?(:[]) && fila[clave].present?

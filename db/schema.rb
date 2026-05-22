@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_15_181307) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_22_202051) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -31,6 +31,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_15_181307) do
     t.datetime "created_at", null: false
     t.text "descripcion"
     t.decimal "monto_fijo", precision: 12, scale: 2
+    t.decimal "monto_fijo_administrativo", precision: 10, scale: 2
+    t.decimal "monto_fijo_docente", precision: 10, scale: 2
     t.string "nombre", null: false
     t.decimal "porcentaje", precision: 5, scale: 2
     t.integer "posicion", default: 0, null: false

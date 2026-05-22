@@ -1,7 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["tipo", "montoWrapper", "porcentajeWrapper", "monto", "porcentaje"]
+  static targets = [
+    "tipo",
+    "montoDocenteWrapper",
+    "montoAdministrativoWrapper",
+    "porcentajeWrapper",
+    "montoDocente",
+    "montoAdministrativo",
+    "porcentaje"
+  ]
 
   connect() {
     this.toggle()
@@ -12,10 +20,11 @@ export default class extends Controller {
 
     const tipo = this.tipoTarget.value
 
-    const usaMonto = tipo === "fija" || tipo === "mixta"
+    const usaMontosFijos = tipo === "fija" || tipo === "mixta"
     const usaPorcentaje = tipo === "porcentaje" || tipo === "mixta"
 
-    this.setFieldState(this.montoWrapperTarget, this.montoTarget, usaMonto)
+    this.setFieldState(this.montoDocenteWrapperTarget, this.montoDocenteTarget, usaMontosFijos)
+    this.setFieldState(this.montoAdministrativoWrapperTarget, this.montoAdministrativoTarget, usaMontosFijos)
     this.setFieldState(this.porcentajeWrapperTarget, this.porcentajeTarget, usaPorcentaje)
   }
 
