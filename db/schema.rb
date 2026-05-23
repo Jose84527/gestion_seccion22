@@ -11,10 +11,16 @@
 # It's strongly recommended that you check this file into your version control system.
 
 ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
-  # These are extensions that must be enabled in order to support this database
-  enable_extension "pg_catalog.plpgsql"
+  create_schema "extensions"
 
-  create_table "concepto07_niveles", force: :cascade do |t|
+  # These are extensions that must be enabled in order to support this database
+  enable_extension "extensions.pg_stat_statements"
+  enable_extension "extensions.pgcrypto"
+  enable_extension "extensions.uuid-ossp"
+  enable_extension "pg_catalog.plpgsql"
+  enable_extension "vault.supabase_vault"
+
+  create_table "public.concepto07_niveles", force: :cascade do |t|
     t.boolean "activo", default: true, null: false
     t.string "clave", null: false
     t.datetime "created_at", null: false
@@ -26,7 +32,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["clave"], name: "index_concepto07_niveles_on_clave", unique: true
   end
 
-  create_table "cooperacion_conceptos", force: :cascade do |t|
+  create_table "public.cooperacion_conceptos", force: :cascade do |t|
     t.bigint "cooperacion_id", null: false
     t.datetime "created_at", null: false
     t.text "descripcion"
@@ -43,7 +49,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["tipo_cooperacion"], name: "index_cooperacion_conceptos_on_tipo_cooperacion"
   end
 
-  create_table "cooperacion_condonados", force: :cascade do |t|
+  create_table "public.cooperacion_condonados", force: :cascade do |t|
     t.bigint "cooperacion_id", null: false
     t.datetime "created_at", null: false
     t.bigint "trabajador_id", null: false
@@ -53,7 +59,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["trabajador_id"], name: "index_cooperacion_condonados_on_trabajador_id"
   end
 
-  create_table "cooperacion_detalles_confirmados", force: :cascade do |t|
+  create_table "public.cooperacion_detalles_confirmados", force: :cascade do |t|
     t.string "categoria_nombre"
     t.string "clave_cobro"
     t.decimal "concepto07_monto", precision: 12, scale: 2, default: "0.0", null: false
@@ -73,7 +79,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["cooperacion_id"], name: "index_cooperacion_detalles_confirmados_on_cooperacion_id"
   end
 
-  create_table "cooperaciones", force: :cascade do |t|
+  create_table "public.cooperaciones", force: :cascade do |t|
     t.datetime "confirmada_at"
     t.bigint "confirmada_por_id"
     t.datetime "created_at", null: false
@@ -94,7 +100,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["nombre"], name: "index_cooperaciones_on_nombre"
   end
 
-  create_table "cuentas_financieras", force: :cascade do |t|
+  create_table "public.cuentas_financieras", force: :cascade do |t|
     t.boolean "activa", default: true, null: false
     t.datetime "created_at", null: false
     t.text "descripcion"
@@ -105,7 +111,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["nombre"], name: "index_cuentas_financieras_on_nombre", unique: true
   end
 
-  create_table "egresos", force: :cascade do |t|
+  create_table "public.egresos", force: :cascade do |t|
     t.string "concepto", null: false
     t.datetime "confirmado_at"
     t.datetime "created_at", null: false
@@ -126,7 +132,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["fecha_egreso"], name: "index_egresos_on_fecha_egreso"
   end
 
-  create_table "evento_asistencias", force: :cascade do |t|
+  create_table "public.evento_asistencias", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "evento_id", null: false
     t.integer "puntaje_asignado", default: 0, null: false
@@ -137,7 +143,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["trabajador_id"], name: "index_evento_asistencias_on_trabajador_id"
   end
 
-  create_table "eventos", force: :cascade do |t|
+  create_table "public.eventos", force: :cascade do |t|
     t.string "acta_pdf_path"
     t.datetime "confirmado_at"
     t.bigint "confirmado_por_id"
@@ -160,7 +166,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["nombre"], name: "index_eventos_on_nombre"
   end
 
-  create_table "historiales", force: :cascade do |t|
+  create_table "public.historiales", force: :cascade do |t|
     t.string "accion", null: false
     t.jsonb "antes_json"
     t.datetime "created_at", null: false
@@ -182,7 +188,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["usuario_id"], name: "index_historiales_on_usuario_id"
   end
 
-  create_table "trabajadores", force: :cascade do |t|
+  create_table "public.trabajadores", force: :cascade do |t|
     t.string "apellido_materno"
     t.string "apellido_paterno", null: false
     t.string "clave_cobro", null: false
@@ -213,7 +219,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["sexo"], name: "index_trabajadores_on_sexo"
   end
 
-  create_table "usuarios", force: :cascade do |t|
+  create_table "public.usuarios", force: :cascade do |t|
     t.boolean "activo", default: true, null: false
     t.datetime "created_at", null: false
     t.bigint "cuenta_financiera_id"
@@ -232,19 +238,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_22_204531) do
     t.index ["trabajador_id"], name: "index_usuarios_on_trabajador_id", unique: true
   end
 
-  add_foreign_key "cooperacion_conceptos", "cooperaciones"
-  add_foreign_key "cooperacion_condonados", "cooperaciones"
-  add_foreign_key "cooperacion_condonados", "trabajadores"
-  add_foreign_key "cooperacion_detalles_confirmados", "cooperaciones"
-  add_foreign_key "cooperacion_detalles_confirmados", "trabajadores", on_delete: :nullify
-  add_foreign_key "cooperaciones", "cuentas_financieras", column: "cuenta_financiera_id"
-  add_foreign_key "cooperaciones", "usuarios", column: "confirmada_por_id"
-  add_foreign_key "egresos", "cuentas_financieras", column: "cuenta_financiera_id"
-  add_foreign_key "evento_asistencias", "eventos"
-  add_foreign_key "evento_asistencias", "trabajadores"
-  add_foreign_key "eventos", "usuarios", column: "confirmado_por_id"
-  add_foreign_key "historiales", "usuarios", on_delete: :nullify
-  add_foreign_key "trabajadores", "concepto07_niveles"
-  add_foreign_key "usuarios", "cuentas_financieras", column: "cuenta_financiera_id"
-  add_foreign_key "usuarios", "trabajadores", on_delete: :restrict
+  add_foreign_key "public.cooperacion_conceptos", "public.cooperaciones"
+  add_foreign_key "public.cooperacion_condonados", "public.cooperaciones"
+  add_foreign_key "public.cooperacion_condonados", "public.trabajadores"
+  add_foreign_key "public.cooperacion_detalles_confirmados", "public.cooperaciones"
+  add_foreign_key "public.cooperacion_detalles_confirmados", "public.trabajadores", on_delete: :nullify
+  add_foreign_key "public.cooperaciones", "public.cuentas_financieras", column: "cuenta_financiera_id"
+  add_foreign_key "public.cooperaciones", "public.usuarios", column: "confirmada_por_id"
+  add_foreign_key "public.egresos", "public.cuentas_financieras", column: "cuenta_financiera_id"
+  add_foreign_key "public.evento_asistencias", "public.eventos"
+  add_foreign_key "public.evento_asistencias", "public.trabajadores"
+  add_foreign_key "public.eventos", "public.usuarios", column: "confirmado_por_id"
+  add_foreign_key "public.historiales", "public.usuarios", on_delete: :nullify
+  add_foreign_key "public.trabajadores", "public.concepto07_niveles"
+  add_foreign_key "public.usuarios", "public.cuentas_financieras", column: "cuenta_financiera_id"
+  add_foreign_key "public.usuarios", "public.trabajadores", on_delete: :restrict
+
 end
